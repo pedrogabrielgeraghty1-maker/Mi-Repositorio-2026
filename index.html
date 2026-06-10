@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Blackjack Pro - Casino Edition</title>
     <style>
         body {
@@ -14,30 +14,34 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            overflow-x: hidden;
+            overflow: hidden; /* Evita scroll general en la página */
+            box-sizing: border-box;
+            padding: 10px;
         }
 
         #game-container {
-            width: 95%;
+            width: 100%;
             max-width: 950px;
+            max-height: 98vh;
             background: rgba(0, 0, 0, 0.15);
-            border: 10px solid #2d1406; 
+            border: 8px solid #2d1406; 
             box-shadow: inset 0 0 0 3px #d4af37, 0 20px 50px rgba(0,0,0,0.9);
-            border-radius: 150px 150px 30px 30px;
+            border-radius: 120px 120px 30px 30px;
             display: flex;
             flex-direction: column;
-            padding: 30px;
+            padding: 15px 20px;
             box-sizing: border-box;
-            gap: 20px;
+            gap: 10px;
             position: relative;
+            overflow-y: auto; /* Permite scroll interno solo si es extremadamente necesario */
         }
 
         .casino-line {
             position: absolute;
-            top: 45%;
+            top: 40%;
             left: 5%;
             width: 90%;
-            height: 400px;
+            height: 45vh;
             border: 3px solid rgba(212, 175, 55, 0.3);
             border-radius: 50%;
             pointer-events: none;
@@ -48,48 +52,48 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 15px;
-            padding-bottom: 10px;
+            gap: 10px;
             z-index: 1;
         }
 
         .stats-row {
             display: flex;
-            gap: 40px;
+            gap: 20px;
             background: linear-gradient(145deg, #111, #222);
-            padding: 12px 40px;
-            border-radius: 20px;
+            padding: 8px 25px;
+            border-radius: 15px;
             border: 2px solid #d4af37;
             box-shadow: 0 5px 15px rgba(0,0,0,0.6);
         }
 
         .stat-item {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             color: #ccc;
             text-transform: uppercase;
             letter-spacing: 1px;
+            text-align: center;
         }
 
         .stat-value {
             color: #ffd700;
-            font-size: 28px;
+            font-size: 22px;
             font-weight: 900;
             text-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
             display: block;
-            margin-top: 5px;
+            margin-top: 2px;
         }
 
         #message {
-            font-size: 24px;
+            font-size: 20px;
             font-weight: 900;
             text-align: center;
             color: #fff;
             text-shadow: 0 2px 4px black, 0 0 15px #d4af37;
-            margin-top: 5px;
+            margin-top: 0;
             letter-spacing: 1px;
             background: rgba(0,0,0,0.6);
-            padding: 5px 20px;
+            padding: 4px 15px;
             border-radius: 10px;
             transition: all 0.3s ease;
         }
@@ -97,65 +101,66 @@
         .board {
             display: flex;
             flex-direction: column;
-            gap: 40px;
+            gap: 15px;
             flex-grow: 1;
             z-index: 1;
+            justify-content: center;
         }
 
         .game-section {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 20px;
-            min-height: 160px;
-            padding: 0 20px;
+            gap: 15px;
+            min-height: 120px;
+            padding: 0 10px;
         }
 
         .section-title {
-            font-size: 22px;
+            font-size: 18px;
             font-weight: bold;
             color: rgba(255,255,255,0.7);
             text-transform: uppercase;
             text-shadow: 2px 2px 4px black;
-            width: 140px;
+            width: 110px;
             text-align: right;
             border-right: 3px solid #d4af37;
-            padding-right: 15px;
+            padding-right: 10px;
         }
 
         .cards-area {
             display: flex;
-            gap: -20px;
+            gap: -25px;
             flex-grow: 1;
             justify-content: center;
             perspective: 1000px;
         }
 
         .card {
-            width: 100px;
-            height: 145px;
+            width: 85px;
+            height: 120px;
             background: #fff;
             color: #000;
-            border-radius: 8px;
+            border-radius: 6px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 8px;
+            padding: 6px;
             box-sizing: border-box;
             font-family: 'Arial', sans-serif;
             font-weight: bold;
-            font-size: 24px;
+            font-size: 20px;
             box-shadow: -2px 5px 15px rgba(0,0,0,0.6);
-            margin-left: -30px;
+            margin-left: -25px;
             transition: transform 0.3s;
         }
         
         .card:first-child { margin-left: 0; }
-        .card:hover { transform: translateY(-10px); }
+        .card:hover { transform: translateY(-8px); }
 
         .card.hidden {
             background: repeating-linear-gradient(45deg, #600 0, #600 5px, #900 5px, #900 10px);
-            border: 4px solid #fff;
+            border: 3px solid #fff;
         }
 
         .card .top { align-self: flex-start; }
@@ -163,26 +168,26 @@
         .card.red { color: #d32f2f; }
 
         .score-display {
-            font-size: 45px;
+            font-size: 32px;
             font-family: 'Arial', sans-serif;
             font-weight: 900;
             color: #ffd700;
-            min-width: 70px;
+            min-width: 55px;
             text-align: center;
             text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 0 0 15px rgba(255,215,0,0.5);
             background: rgba(0,0,0,0.5);
             border-radius: 50%;
-            padding: 10px;
-            height: 60px;
-            line-height: 60px;
+            padding: 8px;
+            height: 50px;
+            line-height: 50px;
         }
 
         .game-footer {
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            padding-top: 10px;
-            gap: 20px;
+            padding-top: 5px;
+            gap: 15px;
             z-index: 1;
         }
 
@@ -190,33 +195,36 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 20px;
+            gap: 15px;
             flex-grow: 1;
         }
 
         .btn-group {
             display: flex;
-            gap: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         button {
-            padding: 15px 35px;
-            font-size: 18px;
+            padding: 10px 20px;
+            font-size: 14px;
             font-weight: bold;
             text-transform: uppercase;
             border: 2px solid #d4af37;
-            border-radius: 30px;
+            border-radius: 25px;
             cursor: pointer;
             background: linear-gradient(to bottom, #111, #222);
             color: #ffd700;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.7);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.7);
             transition: all 0.2s;
+            white-space: nowrap;
         }
 
         button:hover { 
             background: linear-gradient(to bottom, #222, #333);
             transform: scale(1.05);
-            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 6px 15px rgba(212, 175, 55, 0.4);
         }
         
         button:disabled { 
@@ -243,34 +251,36 @@
 
         .chip-container {
             display: flex;
-            gap: 20px;
+            gap: 10px;
             background: rgba(0,0,0,0.4);
-            padding: 15px 40px;
+            padding: 10px 20px;
             border-radius: 50px;
             border: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         .chip-btn {
-            width: 75px;
-            height: 75px;
+            width: 55px;
+            height: 55px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 900;
             font-family: 'Arial', sans-serif;
-            font-size: 18px;
+            font-size: 14px;
             color: #fff;
-            border: 6px dashed #fff;
+            border: 4px dashed #fff;
             background: #b71c1c; 
             cursor: pointer;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 8px 10px rgba(0,0,0,0.6);
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.8), 0 4px 6px rgba(0,0,0,0.6);
             transition: transform 0.2s, box-shadow 0.2s;
         }
         
         .chip-btn:hover { 
-            transform: translateY(-5px) scale(1.1); 
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 15px 15px rgba(0,0,0,0.7);
+            transform: translateY(-3px) scale(1.05); 
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.8), 0 8px 10px rgba(0,0,0,0.7);
         }
         .chip-btn:nth-child(2) { background: #0d47a1; }
         .chip-btn:nth-child(3) { background: #f57f17; color: #fff; border-color: #fff;}
@@ -283,25 +293,56 @@
         }
 
         #user-photo {
-            width: 130px;
-            height: 140px;
-            border-radius: 12px;
-            border: 5px solid #d4af37;
-            border-bottom-width: 15px;
+            width: 90px;
+            height: 100px;
+            border-radius: 10px;
+            border: 4px solid #d4af37;
+            border-bottom-width: 10px;
             object-fit: cover;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.9);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.9);
             background-color: #111;
         }
 
         .image-error-msg {
             color: #ff5252;
-            font-size: 12px;
+            font-size: 10px;
             font-weight: bold;
             text-align: center;
-            max-width: 130px;
-            margin-top: 5px;
+            max-width: 90px;
+            margin-top: 3px;
             display: none;
             font-family: 'Arial', sans-serif;
+        }
+
+        /* ESTILOS ADAPTABLES PARA PANTALLAS CHICAS / CELULARES */
+        @media (max-width: 600px) {
+            body { padding: 5px; }
+            #game-container {
+                padding: 10px;
+                border-radius: 60px 60px 20px 20px;
+                border-width: 5px;
+                gap: 5px;
+            }
+            .stats-row { gap: 15px; padding: 6px 15px; border-radius: 10px; }
+            .stat-item { font-size: 12px; }
+            .stat-value { font-size: 16px; }
+            #message { font-size: 14px; padding: 3px 10px; }
+            
+            .game-section { min-height: 90px; gap: 5px; padding: 0 5px; }
+            .section-title { font-size: 13px; width: 80px; border-right-width: 2px; padding-right: 5px; }
+            
+            .card { width: 60px; height: 85px; font-size: 14px; padding: 4px; margin-left: -18px; }
+            .card.hidden { border-width: 2px; }
+            .score-display { font-size: 22px; min-width: 40px; height: 35px; line-height: 35px; padding: 4px; }
+            
+            .chip-container { gap: 6px; padding: 8px 10px; }
+            .chip-btn { width: 45px; height: 45px; font-size: 12px; border-width: 3px; }
+            
+            button { padding: 8px 15px; font-size: 11px; border-radius: 20px; }
+            .btn-group { gap: 6px; }
+            
+            #user-photo { width: 65px; height: 75px; border-width: 3px; border-bottom-width: 6px; border-radius: 8px; }
+            .image-error-msg { font-size: 8px; max-width: 65px; }
         }
     </style>
 </head>
@@ -516,7 +557,6 @@
             while (dScore < 17) { dealerHand.push(deck.pop()); renderBoard(true); dScore = calculateHand(dealerHand); }
             const pScore = calculateHand(playerHand);
             
-            // CORREGIDO: Primero devolvemos la plata al monedero, y luego llamamos a endGame()
             if (dScore > 21) {
                 wallet += bet * 2;
                 endGame("¡LA BANCA SE PASA! TÚ GANAS.");
@@ -526,7 +566,7 @@
             } else if (pScore < dScore) {
                 endGame("LA BANCA GANA. PIERDES.");
             } else {
-                wallet += bet; // Se devuelve la apuesta en el empate
+                wallet += bet;
                 endGame("EMPATE. SE DEVUELVE LA APUESTA.");
             }
             updateUI();
@@ -586,7 +626,6 @@
             msgEl.style.color = "#fff";
             msgEl.style.transform = "scale(1)";
 
-            // Ahora esta validación lee correctamente el monedero actualizado
             if (wallet <= 0) {
                 const randomMsg = bankruptMessages[Math.floor(Math.random() * bankruptMessages.length)];
                 msgEl.innerText = randomMsg;
